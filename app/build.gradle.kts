@@ -55,6 +55,8 @@ dependencies {
     implementation(libs.androidx.glance.material3)
     androidTestImplementation(libs.androidx.glance.testing)
     androidTestImplementation(libs.androidx.glance.appwidget.testing)
+    implementation(libs.androidx.glance.preview)
+    implementation(libs.androidx.glance.appwidget.preview)
 
     // Ktor implementation
     implementation(libs.ktor.client.core)
