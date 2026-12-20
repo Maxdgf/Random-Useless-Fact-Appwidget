@@ -22,6 +22,8 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.preview.ExperimentalGlancePreviewApi
+import androidx.glance.preview.Preview
 import androidx.glance.semantics.semantics
 import androidx.glance.semantics.testTag
 import androidx.glance.text.FontWeight
@@ -115,4 +117,18 @@ fun RandomUselessFactWidgetScreen(
             )
         }
     }
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(
+    widthDp = 250,
+    heightDp = 250
+)
+@Composable
+private fun RandomFactWidgetScreenPreview() {
+    RandomUselessFactWidgetScreen(
+        factText = "Some fact",
+        factSource = "some_fact_source.com",
+        onRefreshFact = {}
+    )
 }

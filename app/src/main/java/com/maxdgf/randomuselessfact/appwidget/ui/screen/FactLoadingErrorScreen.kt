@@ -15,6 +15,8 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.preview.ExperimentalGlancePreviewApi
+import androidx.glance.preview.Preview
 import androidx.glance.semantics.semantics
 import androidx.glance.semantics.testTag
 import androidx.glance.text.FontWeight
@@ -77,4 +79,34 @@ fun FactLoadingErrorScreen(
             onClick = onRetry
         )
     }
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(
+    widthDp = 250,
+    heightDp = 150
+)
+@Composable
+private fun FactLoadingErrorScreenPreview1() {
+    FactLoadingErrorScreen(
+        message = "Some error occurred.",
+        showLoadLastLoadedFactButton = true,
+        onShowLastLoadedFact = object : Action {},
+        onRetry = {}
+    )
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(
+    widthDp = 250,
+    heightDp = 150
+)
+@Composable
+private fun FactLoadingErrorScreenPreview2() {
+    FactLoadingErrorScreen(
+        message = "Some error occurred.",
+        showLoadLastLoadedFactButton = false,
+        onShowLastLoadedFact = object : Action {},
+        onRetry = {}
+    )
 }

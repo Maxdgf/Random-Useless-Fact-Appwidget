@@ -6,6 +6,8 @@ import androidx.glance.GlanceTheme
 import androidx.glance.appwidget.CircularProgressIndicator
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
+import androidx.glance.preview.ExperimentalGlancePreviewApi
+import androidx.glance.preview.Preview
 import androidx.glance.semantics.semantics
 import androidx.glance.semantics.testTag
 import androidx.glance.text.Text
@@ -22,4 +24,14 @@ fun FactLoadingScreen() {
             style = TextStyle(color = GlanceTheme.colors.onSurface)
         )
     }
+}
+
+@OptIn(ExperimentalGlancePreviewApi::class)
+@Preview(
+    widthDp = 140,
+    heightDp = 80
+)
+@Composable
+private fun FactLoadingScreenPreview() {
+    FactLoadingScreen()
 }
