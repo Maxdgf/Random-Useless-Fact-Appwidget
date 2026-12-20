@@ -1,4 +1,4 @@
-package com.maxdgf.randomuselessfact.model
+package com.maxdgf.randomuselessfact.appwidget.state.model
 
 import kotlinx.serialization.Serializable
 

@@ -1,5 +1,4 @@
-package com.maxdgf.randomuselessfact.appwidget.ui
-
+package com.maxdgf.randomuselessfact.appwidget.ui.screen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
@@ -28,9 +27,7 @@ import androidx.glance.semantics.testTag
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-
 import com.maxdgf.randomuselessfact.R
-
 
 /** Creates screen for random useless fact appwidget.
  *

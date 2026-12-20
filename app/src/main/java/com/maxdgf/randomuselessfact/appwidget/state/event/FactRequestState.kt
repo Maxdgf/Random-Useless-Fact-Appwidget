@@ -1,4 +1,4 @@
-package com.maxdgf.randomuselessfact.appwidget
+package com.maxdgf.randomuselessfact.appwidget.state.event
 
 enum class FactRequestState {
     IDLE,

@@ -1,4 +1,4 @@
-package com.maxdgf.randomuselessfact.appwidget.ui
+package com.maxdgf.randomuselessfact.appwidget.ui.screen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp

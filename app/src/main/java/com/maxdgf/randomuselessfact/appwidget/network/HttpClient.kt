@@ -1,7 +1,8 @@
-package com.maxdgf.randomuselessfact.network
+package com.maxdgf.randomuselessfact.appwidget.network
+
 
 import android.util.Log
-import com.maxdgf.randomuselessfact.BuildConfig
+
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
@@ -11,7 +12,11 @@ import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
+
 import kotlinx.serialization.json.Json
+
+import com.maxdgf.randomuselessfact.BuildConfig
+
 
 private const val KTOR_LOG_TAG = "* [Ktor]"
 private const val KTOR_REQUEST_TIMEOUT = 20_000L

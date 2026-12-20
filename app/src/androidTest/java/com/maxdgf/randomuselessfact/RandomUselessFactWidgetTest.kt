@@ -8,10 +8,10 @@ import androidx.glance.testing.unit.assertHasText
 import androidx.glance.testing.unit.hasTestTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
-import com.maxdgf.randomuselessfact.appwidget.SwitchToIdleStateAction
-import com.maxdgf.randomuselessfact.appwidget.ui.FactLoadingErrorScreen
-import com.maxdgf.randomuselessfact.appwidget.ui.FactLoadingScreen
-import com.maxdgf.randomuselessfact.appwidget.ui.RandomUselessFactWidgetScreen
+import com.maxdgf.randomuselessfact.appwidget.logic.action.SwitchToIdleStateAction
+import com.maxdgf.randomuselessfact.appwidget.ui.screen.FactLoadingErrorScreen
+import com.maxdgf.randomuselessfact.appwidget.ui.screen.FactLoadingScreen
+import com.maxdgf.randomuselessfact.appwidget.ui.screen.RandomUselessFactWidgetScreen
 
 import org.junit.Test
 import org.junit.runner.RunWith

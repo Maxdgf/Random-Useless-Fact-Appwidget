@@ -1,4 +1,4 @@
-package com.maxdgf.randomuselessfact.appwidget
+package com.maxdgf.randomuselessfact.appwidget.ui
 
 
 import android.content.Context
@@ -8,14 +8,11 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
-import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.state.getAppWidgetState
-import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
@@ -27,21 +24,18 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 
-import com.maxdgf.randomuselessfact.appwidget.ui.FactLoadingErrorScreen
-import com.maxdgf.randomuselessfact.appwidget.ui.FactLoadingScreen
-import com.maxdgf.randomuselessfact.appwidget.ui.RandomUselessFactWidgetScreen
+import com.maxdgf.randomuselessfact.appwidget.ui.theme.RandomFactWidgetTheme
+import com.maxdgf.randomuselessfact.appwidget.logic.action.SwitchToIdleStateAction
+import com.maxdgf.randomuselessfact.appwidget.logic.work.RandomFactWorker
+import com.maxdgf.randomuselessfact.appwidget.state.FactData.source
+import com.maxdgf.randomuselessfact.appwidget.state.FactData.text
+import com.maxdgf.randomuselessfact.appwidget.state.FactRequestResult.errorMessage
+import com.maxdgf.randomuselessfact.appwidget.state.FactRequestResult.requestState
+import com.maxdgf.randomuselessfact.appwidget.state.event.FactRequestState
+import com.maxdgf.randomuselessfact.appwidget.ui.screen.FactLoadingErrorScreen
+import com.maxdgf.randomuselessfact.appwidget.ui.screen.FactLoadingScreen
+import com.maxdgf.randomuselessfact.appwidget.ui.screen.RandomUselessFactWidgetScreen
 
-
-/** Glance appwidget action callback which updates
- * state of requesting random fact to `IDLE`. */
-class SwitchToIdleStateAction : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        updateAppWidgetState(context, glanceId) { preferences ->
-            preferences[FactRequestResult.state] = FactRequestState.IDLE.name // set IDLE state to preference
-        }
-        RandomFactWidget().update(context, glanceId)
-    }
-}
 
 class RandomFactWidget : GlanceAppWidget() {
     /** Enqueues work of requesting random fact by API.
@@ -68,8 +62,8 @@ class RandomFactWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val preferences = getAppWidgetState<Preferences>(context, id) // get appwidget preferences
 
-        val currentFact = preferences[FactData.text] // get current fact's text
-        val factSourceName = preferences[FactData.source] // get current fact's source name
+        val currentFact = preferences.text // get current fact's text
+        val factSourceName = preferences.source // get current fact's source name
 
         // check current fact's data
         // if current fact's data is not exists, request fact
@@ -77,13 +71,6 @@ class RandomFactWidget : GlanceAppWidget() {
             enqueueFactDownloadWork(context, id)
 
         provideContent {
-            val preferences = currentState<Preferences>()
-
-            // get fact request state
-            val factRequestState = preferences[FactRequestResult.state]?.let { state ->
-                runCatching { FactRequestState.valueOf(state) }.getOrNull()
-            } ?: FactRequestState.RUNNING
-
             GlanceTheme(colors = RandomFactWidgetTheme.colors) {
                 Box(
                     modifier = GlanceModifier
@@ -92,8 +79,12 @@ class RandomFactWidget : GlanceAppWidget() {
                         .background(colorProvider = GlanceTheme.colors.surface),
                     contentAlignment = Alignment.Center
                 ) {
-                    val currentFact = preferences[FactData.text] // current fact's text
-                    val sourceName = preferences[FactData.source] // current fact's source name
+                    val preferences = currentState<Preferences>()
+
+                    val factRequestState = preferences.requestState // get fact request state
+
+                    val currentFact = preferences.text // current fact's text
+                    val sourceName = preferences.source // current fact's source name
 
                     // match screens with fact request state
                     when (factRequestState) {
@@ -108,11 +99,8 @@ class RandomFactWidget : GlanceAppWidget() {
                         }
 
                         FactRequestState.FAILURE -> {
-                            val errorMessage =
-                                preferences[FactRequestResult.errorMessage] ?: "Unknown error."
-
                             FactLoadingErrorScreen(
-                                message = errorMessage,
+                                message = preferences.errorMessage,
                                 showLoadLastLoadedFactButton = currentFact != null && sourceName != null,
                                 onShowLastLoadedFact = actionRunCallback<SwitchToIdleStateAction>(),
                                 onRetry = { enqueueFactDownloadWork(context, id) }
@@ -125,11 +113,7 @@ class RandomFactWidget : GlanceAppWidget() {
     }
 
     override suspend fun onDelete(context: Context, glanceId: GlanceId) {
-        super.onDelete(context, glanceId)
-
         val widgetIdInt = GlanceAppWidgetManager(context).getAppWidgetId(glanceId) // get Glance widget's id int
-
-        WorkManager.getInstance(context)
-            .cancelUniqueWork("glance_appwidget_work_$widgetIdInt") // cancel work by unique name
+        WorkManager.getInstance(context).cancelUniqueWork("glance_appwidget_work_$widgetIdInt") // cancel work by unique name
     }
 }

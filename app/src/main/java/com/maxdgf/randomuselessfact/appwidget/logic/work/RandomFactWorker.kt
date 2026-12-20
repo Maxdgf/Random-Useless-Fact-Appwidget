@@ -1,4 +1,4 @@
-package com.maxdgf.randomuselessfact.appwidget
+package com.maxdgf.randomuselessfact.appwidget.logic.work
 
 
 import android.content.Context
@@ -18,8 +18,15 @@ import kotlinx.coroutines.withContext
 import kotlinx.io.IOException
 
 import com.maxdgf.randomuselessfact.BuildConfig
-import com.maxdgf.randomuselessfact.model.UselessFact
-import com.maxdgf.randomuselessfact.network.httpClient
+import com.maxdgf.randomuselessfact.appwidget.state.model.UselessFact
+import com.maxdgf.randomuselessfact.appwidget.network.httpClient
+import com.maxdgf.randomuselessfact.appwidget.state.FactData.setSource
+import com.maxdgf.randomuselessfact.appwidget.state.FactData.setText
+import com.maxdgf.randomuselessfact.appwidget.state.FactRequestResult.clearErrorMessage
+import com.maxdgf.randomuselessfact.appwidget.state.FactRequestResult.setErrorMessage
+import com.maxdgf.randomuselessfact.appwidget.state.FactRequestResult.setRequestState
+import com.maxdgf.randomuselessfact.appwidget.state.event.FactRequestState
+import com.maxdgf.randomuselessfact.appwidget.ui.RandomFactWidget
 
 
 class RandomFactWorker(
@@ -41,29 +48,33 @@ class RandomFactWorker(
     }
 
     override suspend fun doWork(): Result {
-        val widgetId = params.inputData.getInt("glance_appwidget_id", 0) // get glance appwidget id int from params
+        val widgetId = params.inputData.getInt("glance_appwidget_id", -1) // get glance appwidget id int from params
+
+        if (widgetId == -1)
+            return Result.failure()
+
         val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(widgetId) // get glance appwidget id
 
         return try {
             // update fact appwidget state
             updateFactAppWidgetState(context, glanceId) { preferences ->
-                preferences[FactRequestResult.state] = FactRequestState.RUNNING.name
+                preferences.setRequestState(FactRequestState.RUNNING)
             }
 
             // get random fact by API
             val randomFact = withContext(Dispatchers.IO) {
-                return@withContext httpClient.get{}.body<UselessFact>()
+                return@withContext httpClient.get {}.body<UselessFact>()
             }
 
             // update fact appwidget state
             updateFactAppWidgetState(context, glanceId) { preferences ->
                 // update current fact's data
-                preferences[FactData.text] = randomFact.text // set text
-                preferences[FactData.source] = randomFact.source // set source name
+                preferences.setText(randomFact.text) // set text
+                preferences.setSource(randomFact.source) // set source name
 
                 // update fact request result data
-                preferences[FactRequestResult.state] = FactRequestState.SUCCESS.name // set 'SUCCESS' state
-                preferences[FactRequestResult.errorMessage] = "" // clear error message
+                preferences.setRequestState(FactRequestState.SUCCESS) // set 'SUCCESS' state
+                preferences.clearErrorMessage() // clear error message
             }
 
             Result.success()
@@ -74,8 +85,8 @@ class RandomFactWorker(
             // update fact appwidget state
             updateFactAppWidgetState(context, glanceId) { preferences ->
                 // update fact request result data
-                preferences[FactRequestResult.state] = FactRequestState.FAILURE.name // set 'FAILURE' state
-                preferences[FactRequestResult.errorMessage] = ioe.message ?: "" // set error message (if exists)
+                preferences.setRequestState(FactRequestState.FAILURE) // set 'FAILURE' state
+                preferences.setErrorMessage(ioe.message ?: "") // set error message (if exists)
             }
 
             Result.failure()
