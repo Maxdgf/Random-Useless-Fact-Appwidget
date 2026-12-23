@@ -1,5 +1,6 @@
 package com.maxdgf.randomuselessfact.appwidget.ui.screen
 
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -12,7 +13,6 @@ import androidx.glance.appwidget.components.CircleIconButton
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
 import androidx.glance.layout.Alignment
-import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -29,7 +29,10 @@ import androidx.glance.semantics.testTag
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+
 import com.maxdgf.randomuselessfact.R
+import com.maxdgf.randomuselessfact.appwidget.ui.component.ScrollableText
+
 
 /** Creates screen for random useless fact appwidget.
  *
@@ -97,25 +100,19 @@ fun RandomUselessFactWidgetScreen(
         Spacer(modifier = GlanceModifier.height(5.dp))
 
         // FactData text field
-        Box(
-            modifier = GlanceModifier
+        ScrollableText(
+            containerModifier = GlanceModifier
                 .fillMaxWidth()
                 .defaultWeight()
-                .padding(all = 5.dp)
-                .background(colorProvider = GlanceTheme.colors.surfaceVariant)
-                .cornerRadius(radius = 15.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "💡 $factText", // lightbulb emoji for style :)
-                modifier = GlanceModifier.semantics { testTag = "fact_text" },
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurface,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 12.sp
-                )
+                .background(colorProvider = GlanceTheme.colors.surfaceVariant),
+            textModifier = GlanceModifier.semantics { testTag = "fact_text" },
+            text = "💡 $factText", // lightbulb emoji for style :)
+            textStyle = TextStyle(
+                color = GlanceTheme.colors.onSurface,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.sp
             )
-        }
+        )
     }
 }
 
